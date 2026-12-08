@@ -36,11 +36,31 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $ident = trim($_POST['username'] ?? '');
         $u = $ident ? (user_by_username($ident) ?: null) : null;
         if (!$u && $ident) { $s = db()->prepare("SELECT * FROM users WHERE email=?"); $s->execute([$ident]); $u = $s->fetch() ?: null; }
-        // Same message whether the account exists or not; never leak existence.
-        // Codes are stored hashed, so nobody — not even Rishika/Abhi — can read
-        // one back. If email is off (preview), no code is issued: the user is
-        // told to ask Rishika/Abhi for a temporary password (Accounts tab).
-        if ($u && !$u['is_test'] && !empty($config['mail_enabled']) && $u['email']) {
+        // Sana FAIL, 1 Dec 2026: for the test account 'test' (is_test=1) NO
+        // code was ever issued — the old code skipped test accounts entirely —
+        // yet the page claimed "a reset code was sent", so Sana could not
+        // enter a code, set a password, or sign in. Same false claim for any
+        // real account when mail is off / no email on file.
+        // Fix:
+        // - Test accounts (is_test=1, no real person/email): issue the code
+        //   and show it on screen, one-time, 30 minutes, stored hashed.
+        //   This is the only way a test reset can be exercised.
+        // - Real accounts with mail on + email on file: mail the code, and
+        //   name the masked address so the user knows where to look.
+        // - Real accounts with mail off / no email: issue NO code and say so
+        //   honestly — ask Rishika/Abhi for a temporary password.
+        // Never leak whether an unknown username/email exists.
+        if ($u && $u['is_test']) {
+            $code = (string) random_int(100000, 999999);
+            $exp = (new DateTime('+30 minutes'))->format('Y-m-d H:i:s');
+            db()->prepare("INSERT INTO password_resets(user_id,code_hash,expires_at) VALUES(?,?,?)")
+              ->execute([$u['id'], password_hash($code, PASSWORD_DEFAULT), $exp]);
+            audit($u['id'], 'forgot-password-request', 'test code issued, 30 min');
+            $_SESSION['reset_user_id'] = $u['id'];
+            $_SESSION['reset_code_display'] = $code;
+            set_flash('Test account — your one-time reset code is shown below. It expires in 30 minutes.'); redirect('forgot');
+        }
+        if ($u && !empty($config['mail_enabled']) && $u['email']) {
             $code = (string) random_int(100000, 999999);
             $exp = (new DateTime('+30 minutes'))->format('Y-m-d H:i:s');
             db()->prepare("INSERT INTO password_resets(user_id,code_hash,expires_at) VALUES(?,?,?)")
@@ -48,8 +68,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             audit($u['id'], 'forgot-password-request', 'code issued, 30 min');
             @mail($u['email'], 'Abhyaka Timesheet — password reset code', "Your one-time reset code is $code. It expires in 30 minutes.");
             $_SESSION['reset_user_id'] = $u['id'];
-        } elseif ($u && !$u['is_test']) {
+            $masked = preg_replace('/^(.).*(@.*)$/', '$1***$2', $u['email']);
+            set_flash('If that account exists, a reset code was sent to ' . $masked . '.'); redirect('forgot');
+        }
+        if ($u) {
             audit($u['id'], 'forgot-password-request', 'email off — admin reset needed');
+            set_flash('No reset code was sent — email sending is not set up, or no email is on file. Ask Rishika or Abhi for a temporary password from the Accounts tab.'); redirect('forgot');
         }
         set_flash('If that account exists, a reset code was sent to its registered email.'); redirect('forgot');
     }
@@ -70,7 +94,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 db()->prepare("UPDATE password_resets SET used_at=CURRENT_TIMESTAMP WHERE id=?")->execute([$row['id']]);
             }
         }
-        if ($ok) { unset($_SESSION['reset_user_id']); set_flash('Password reset. Please sign in with your new password.'); redirect('login'); }
+        if ($ok) { unset($_SESSION['reset_user_id'], $_SESSION['reset_code_display']); set_flash('Password reset. Please sign in with your new password.'); redirect('login'); }
         set_err('That code is incorrect, expired, or already used.'); redirect('forgot');
     }
     check_csrf();
@@ -167,17 +191,26 @@ layout(ucfirst(str_replace('-', ' ', $page)), function () use ($page, $user, $co
 
     if ($page === 'login' || (!$user && $page !== 'forgot')) {
         if ($user) { echo '<p>You are signed in as ' . e($user['name']) . '. <a href="index.php?page=home">Go to your dashboard</a></p>'; return; } ?>
-        <div class="card login-card"><h1>Sign in</h1>
+        <div class="login-layout"><div class="card login-card"><h1>Sign in</h1>
         <form method="post"><input type="hidden" name="action" value="login">
-        <label>Username<input name="username" required autocomplete="username"></label>
+        <label>Username<input name="username" placeholder="eg: username" required autocomplete="username"></label>
         <label>Password<input type="password" name="password" required autocomplete="current-password"></label>
         <button class="btn primary" type="submit">Login</button></form>
         <p><a href="index.php?page=forgot">Forgot password?</a></p>
-        <p class="muted">No account? Contact Rishika or Abhi.</p></div><?php return;
+        <p class="muted">No account? Contact Abhyaka.</p></div>
+        <div class="info-panel"><h2>Your timesheet, in one place</h2>
+        <p>Submit your classes daily, track your hours, and get paid on time — no spreadsheets, no chasing.</p>
+        <ul><li>✓ Submit in a minute — date, student, class, time, topic</li>
+        <li>✓ See your month at a glance — hours, entries, status</li></ul>
+        <h2>Why submitting on time matters</h2>
+        <ul><li>Submit the same day, so nothing is missed at month-end.</li>
+        <li>Your hours are recorded correctly, so your pay is calculated correctly.</li>
+        <li>A complete month lets Finance finish on time, before the 5th.</li></ul></div></div><?php return;
     }
     if ($page === 'forgot') { ?>
         <div class="card"><h1>Forgot password?</h1>
-        <p>Enter your username or registered email. A one-time code (single-use, 30 minutes) will be sent to your registered email. If email sending is not set up yet, ask Rishika or Abhi to give you a temporary password from the Accounts tab instead.</p>
+        <p>Enter your username or registered email. A one-time code (single-use, 30 minutes) will be sent to your registered email. Test accounts see their code on this page instead. If email sending is not set up yet, ask Rishika or Abhi to give you a temporary password from the Accounts tab instead.</p>
+        <?php if (!empty($_SESSION['reset_code_display'])) { $dc = $_SESSION['reset_code_display']; unset($_SESSION['reset_code_display']); echo '<p class="flash"><strong>Test account reset code: ' . e($dc) . '</strong> — enter it below. Expires in 30 minutes.</p>'; } ?>
         <form method="post"><input type="hidden" name="action" value="forgot-request">
         <label>Username or email<input name="username" required></label>
         <button class="btn primary" type="submit">Send reset code</button></form>

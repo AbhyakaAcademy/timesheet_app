@@ -15,10 +15,20 @@ main.wrap,.wrap{flex:1 0 auto;width:100%}
 .wrap{max-width:960px;margin:24px auto;padding:0 16px 40px}
 .card{background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:20px;margin:16px 0;box-shadow:0 1px 3px rgba(0,0,0,.06)}
 .login-card{max-width:420px;margin:32px auto}
-/* Login page, two-column layout — Abhi fix 28 Nov 2026: boxes were too tall
-   with empty white space. No forced min-height, no stretch, compact padding,
-   so each box is only as tall as its content. Centred and aligned as now. */
-.login-layout{display:grid;grid-template-columns:minmax(0,460px) minmax(0,1fr);gap:32px;align-items:start;width:100%}
+/* Login page, two-column layout — Abhi fixes 7 Dec 2026:
+   (1) the two cards must be the same height with aligned tops and bottoms.
+   align-items:stretch makes both grid items fill the row height, so the
+   shorter sign-in card stretches to match the taller info panel (which grew
+   with the 'Why submitting on time matters' block). No forced min-height.
+   (2) even spacing around the cards: the cards' contents are centred
+   vertically inside each card (no empty space pooled at the bottom of the
+   shorter card), the gap between the cards is 24px, and on the login page
+   the wrap centres the cards vertically with even 24px padding top and
+   bottom — so there is no big uneven empty area between the cards and the
+   footer. Browsers without :has() just get the previous top-aligned layout. */
+.login-layout{display:grid;grid-template-columns:minmax(0,460px) minmax(0,1fr);gap:24px;align-items:stretch;width:100%}
+.login-layout .login-card,.info-panel{display:flex;flex-direction:column;justify-content:center}
+.wrap:has(.login-layout){display:flex;flex-direction:column;justify-content:center;padding:24px 16px}
 .login-layout .login-card{max-width:none;margin:0;width:100%;padding:20px}
 .info-panel{background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:20px;margin:0;text-align:left;box-shadow:0 1px 3px rgba(0,0,0,.06)}
 .info-panel h2{font-size:20px;margin:0 0 12px}.info-panel p{margin:0 0 16px;color:#374151}
