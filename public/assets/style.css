@@ -9,8 +9,17 @@ html,body{min-height:100%}
 body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#1f2937;background:linear-gradient(180deg,#f1f5f9,#e0e7ff 30%,#bfdbfe 45%,#c7d2fe);min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
 main.wrap,.wrap{flex:1 0 auto;width:100%}
 .site-footer{margin-top:auto;flex-shrink:0;width:100%}
-.site-header{background:#fff;border-bottom:2px solid #4f46e5;padding:12px 20px;display:flex;align-items:center;gap:16px}
-.logo{height:48px;width:auto}
+.site-header{background:#fff;border-bottom:2px solid #4f46e5}
+.site-header-inner{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;padding:12px 20px}
+.logo-area{display:flex;align-items:center;gap:11px;min-height:40px}
+.site-header .logo{height:48px;width:auto;display:block}
+.site-nav{display:flex;flex-wrap:wrap;gap:2px;align-items:center}
+.site-nav a{display:inline-flex;align-items:center;min-height:36px;padding:6px 11px;border-radius:8px;font-size:.9rem;font-weight:600;color:#475569;text-decoration:none}
+.site-nav a:hover,.site-nav a.active{background:#eef2ff;color:#4f46e5;text-decoration:none}
+.site-nav a.signout{color:#64748b;font-weight:500}
+a{color:#17456b;text-decoration:none}
+a:hover{text-decoration:underline}
+@media (max-width:760px){.site-header-inner{padding:10px 14px}}
 .who{margin-left:auto;color:#4b5563}
 .wrap{max-width:960px;margin:24px auto;padding:0 16px 40px}
 .card{background:#fff;border:1px solid #d7e0ea;border-radius:14px;padding:32px;margin:16px 0;box-shadow:0 1px 3px rgba(0,0,0,.06)}
@@ -38,15 +47,27 @@ h1{font-size:22px} h2{font-size:18px;margin-top:28px}
 label{display:block;margin:10px 0;color:#374151;font-size:14px}
 input,select,textarea{width:100%;padding:10px;border:1px solid #d1d5db;border-radius:10px;margin-top:4px;font:inherit}
 input:focus,select:focus,textarea:focus{outline:2px solid #4f46e5;outline-offset:1px}
-.btn{display:inline-block;padding:10px 16px;border-radius:10px;border:1px solid #d1d5db;background:#fff;cursor:pointer;font:inherit;margin:4px 4px 4px 0}
+.btn{display:inline-block;padding:9px 18px;border-radius:8px;border:1px solid #d1d5db;background:#fff;cursor:pointer;font:inherit;font-weight:600;font-size:.93rem;min-height:40px;margin:4px 4px 4px 0}
 .btn.primary{background:#17456b;color:#fff;border-color:#17456b}
 .btn.primary:hover{background:#123653;border-color:#123653}
-.btn.danger{background:#e11d48;color:#fff;border-color:#e11d48}
+.btn.danger{background:#dc2626;color:#fff;border-color:#dc2626}
+.btn.danger:hover{background:#b91c1c;border-color:#b91c1c}
+.btn-delete{background:#fff;color:#dc2626;border:1px solid #fecaca;min-height:36px;padding:6px 13px;font-size:.85rem;border-radius:8px;cursor:pointer;font-weight:600}
+.btn-delete:hover{background:#fef2f2;border-color:#dc2626}
+button{font:inherit;cursor:pointer;border:1px solid #d1d5db;background:#fff;border-radius:8px;min-height:40px;padding:9px 18px;font-weight:600;font-size:.93rem}
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:16px 0}
 .stat{background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:14px}
 .stat span{display:block;color:#6b7280;font-size:13px}.stat strong{font-size:20px}
 table{width:100%;border-collapse:collapse;background:#fff;margin:12px 0}
 th,td{border-bottom:1px solid #e5e7eb;padding:8px;text-align:left;font-size:14px}
+.table-card{background:#fff;border:1px solid #d7e0ea;border-radius:14px;box-shadow:0 1px 3px rgba(30,41,59,.08),0 4px 14px rgba(30,41,59,.05);overflow:hidden;margin-bottom:18px}
+.table-card h3{margin:0;padding:16px 20px 12px;font-size:1.05rem}
+.table-scroll{overflow-x:auto}
+.table-card table{width:100%;border-collapse:collapse;font-size:.92rem;min-width:520px;margin:0}
+.table-card th{background:#f8fafc;color:#475569;text-align:left;font-size:.78rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;padding:10px 14px;border-top:1px solid #d7e0ea;border-bottom:1px solid #d7e0ea;white-space:nowrap}
+.table-card td{padding:11px 14px;border-bottom:1px solid #d7e0ea;vertical-align:top}
+.table-card tr:last-child td{border-bottom:none}
+.table-card td.num,.table-card th.num{text-align:right}
 .flash{background:#dcfce7;border:1px solid #86efac;padding:10px;border-radius:8px}
 .error{background:#ffe4e6;border:1px solid #fda4af;padding:10px;border-radius:8px}
 .muted{color:#6b7280;font-size:14px}
