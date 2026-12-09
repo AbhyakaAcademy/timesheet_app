@@ -22,12 +22,11 @@ function layout(string $title, callable $body, ?array $user = null): void {
     // Every other page keeps the shared header/footer.
     $isLogin = ($title === 'Login'); ?>
 <!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title><?= e($title) ?> — Abhyaka Academy Timesheet</title><link rel="stylesheet" href="assets/style.css"><link rel="icon" type="image/png" href="assets/logo.png">
+<title><?= e($title) ?> — Abhyaka Academy Timesheet</title><link rel="stylesheet" href="assets/style.css"><link rel="icon" type="image/png" href="assets/favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet"></head>
 <body<?= $isLogin ? ' class="login-page"' : '' ?>><?php if ($isLogin): ?><header class="login-header"><img src="assets/logo.png" alt="Abhyaka Academy — A Place for Wisdom" class="login-logo"></header>
-<?php else: ?><header class="site-header"><img src="assets/logo.png" alt="Abhyaka Academy — A Place for Wisdom" class="logo">
-<?php if ($user): ?><span class="who"><?= e($user['name']) ?> · <?= e(role_label($user['role'])) ?></span> <a href="index.php?page=logout">Sign out</a><?php endif; ?></header><?php endif; ?>
+<?php else: ?><header class="site-header"><div class="site-header-inner"><div class="logo-area"><img src="assets/logo.png" alt="Abhyaka Academy — A Place for Wisdom" class="logo"></div><?php if ($user): ?><nav class="site-nav"><a href="index.php?page=home"<?= $title === 'Home' ? ' class="active"' : '' ?>>Dashboard</a><?php if (in_array($user['role'], ['finance','managing_director','owner'], true)): ?><a href="index.php?page=approvals"<?= $title === 'Approvals' ? ' class="active"' : '' ?>>Approvals</a><a href="index.php?page=finance"<?= $title === 'Finance' ? ' class="active"' : '' ?>>Finance</a><?php endif; ?><?php if (can_create_account($user)): ?><a href="index.php?page=accounts"<?= $title === 'Accounts' ? ' class="active"' : '' ?>>Accounts</a><?php endif; ?><a class="signout" href="index.php?page=logout">Sign out</a></nav><?php endif; ?></div></header><?php endif; ?>
 <main class="wrap"><?php $body(); ?></main>
 <?php if ($isLogin): ?><footer class="login-footer"><div class="footer-inner"><span>© Abhyaka Academy</span><span class="footer-right">Hyderabad, India · <a href="tel:+919441169690">+91-9441169690</a> · <a href="mailto:info@abhyakaacademy.com">info@abhyakaacademy.com</a></span></div></footer>
 <?php else: ?><footer class="site-footer"><div class="footer-inner"><span>© Abhyaka Academy</span><span class="footer-right">Hyderabad, India · <a href="tel:+919441169690">+91-9441169690</a> · <a href="mailto:info@abhyakaacademy.com">info@abhyakaacademy.com</a></span></div></footer><?php endif; ?>
@@ -268,29 +267,28 @@ layout(ucfirst(str_replace('-', ' ', $page)), function () use ($page, $user, $co
             echo '<label>Topic<input name="topic"></label><label>Homework / Test<input name="homework_test"></label>';
             echo '<label>Attendance<select name="attendance"><option>Present</option><option>Absent</option><option>Partial</option></select></label>';
             echo '<label>Note<textarea name="note"></textarea></label><button class="btn primary">Submit entry</button></form></div>';
-            echo '<h2>Your entries — ' . e($month) . '</h2><table><tr><th>Date</th><th>Student</th><th>Class</th><th>Time</th><th>Hours</th><th>Topic</th><th></th></tr>';
+            echo '<div class="table-card"><h3>Your entries — ' . e($month) . '</h3><div class="table-scroll"><table><tr><th>Date</th><th>Student</th><th>Class</th><th>Time</th><th class="num">Hours</th><th>Topic</th><th></th></tr>';
             foreach (entries_for($user['id'], $month) as $en) {
-                echo '<tr><td>' . e($en['entry_date']) . '</td><td>' . e($en['student_name']) . '</td><td>' . e($en['class_board_subject']) . '</td><td>' . e(substr($en['start_time'],0,5)) . '–' . e(substr($en['end_time'],0,5)) . '</td><td>' . fmt_hours((int)$en['minutes']) . '</td><td>' . e($en['topic'] ?? '') . '</td><td><form method="post" style="display:inline"><input type="hidden" name="csrf" value="' . csrf() . '"><input type="hidden" name="action" value="delete-entry"><input type="hidden" name="entry_id" value="' . $en['id'] . '"><button>Delete</button></form></td></tr>';
+                echo '<tr><td>' . e($en['entry_date']) . '</td><td>' . e($en['student_name']) . '</td><td>' . e($en['class_board_subject']) . '</td><td>' . e(substr($en['start_time'],0,5)) . '–' . e(substr($en['end_time'],0,5)) . '</td><td class="num">' . fmt_hours((int)$en['minutes']) . '</td><td>' . e($en['topic'] ?? '') . '</td><td><form method="post" style="display:inline"><input type="hidden" name="csrf" value="' . csrf() . '"><input type="hidden" name="action" value="delete-entry"><input type="hidden" name="entry_id" value="' . $en['id'] . '"><button class="btn-delete">Delete</button></form></td></tr>';
             }
-            echo '</table><p><a href="index.php?page=change-password">Change my password</a></p>';
+            echo '</table></div></div><p><a href="index.php?page=change-password">Change my password</a></p>';
             return;
         }
         // Approvers / Finance land on Approvals; Owner/MD also see monthly summary here.
         echo '<h1>' . e(role_label($user['role'])) . ' — ' . e($month) . '</h1>';
         echo '<p><a class="btn primary" href="index.php?page=approvals&month=' . e($month) . '">Waiting for my approval</a> <a class="btn" href="index.php?page=finance&month=' . e($month) . '">Finance / monthly pay</a> <a class="btn" href="index.php?page=accounts">Accounts</a> <a class="btn" href="index.php?page=change-password">Change my password</a></p>';
         if (in_array($user['role'], ['managing_director','owner'], true)) {
-            echo '<h2>Monthly pay summary — ' . e($month) . ' (pay date: 5th)</h2>';
+            echo '<div class="table-card"><h3>Monthly pay summary — ' . e($month) . ' (pay date: 5th)</h3><div class="table-scroll"><table><tr><th>Tutor</th><th class="num">Hours</th><th class="num">Rate</th><th class="num">Pay</th><th>Status</th></tr>';
             $total = 0; $approved = 0; $pending = 0;
-            echo '<table><tr><th>Tutor</th><th>Hours</th><th>Rate</th><th>Pay</th><th>Status</th></tr>';
             foreach (tutors() as $t) {
                 // Sana fail 3, 28 Nov 2026: home listed 3 tutors, Approvals/
                 // Finance listed 5 — test tutors were skipped here only.
                 // All tutors, test and real, must show in all three places.
                 $tot = month_total((int)$t['id'], $month); $st = tutor_month_status((int)$t['id'], $month);
                 if ($tot['pay'] !== null) { $total += $tot['pay']; if ($st['status'] === 'approved') $approved += $tot['pay']; else $pending += $tot['pay']; }
-                echo '<tr><td>' . e($t['name']) . '</td><td>' . fmt_hours($tot['minutes']) . '</td><td>' . inr($t['rate_rupees'] !== null ? (int)$t['rate_rupees'] : null) . '</td><td>' . ($tot['pay'] === null ? 'Rate to be added' : '₹' . number_format($tot['pay'])) . '</td><td>' . e($st['status']) . '</td></tr>';
+                echo '<tr><td>' . e($t['name']) . '</td><td class="num">' . fmt_hours($tot['minutes']) . '</td><td class="num">' . inr($t['rate_rupees'] !== null ? (int)$t['rate_rupees'] : null) . '</td><td class="num">' . ($tot['pay'] === null ? 'Rate to be added' : '₹' . number_format($tot['pay'])) . '</td><td>' . e($st['status']) . '</td></tr>';
             }
-            echo '</table><p><strong>Total to pay this month: ₹' . number_format($total) . '</strong> · Approved for pay: ₹' . number_format($approved) . ' · Still pending: ₹' . number_format($pending) . '</p>';
+            echo '</table></div></div><p><strong>Total to pay this month: ₹' . number_format($total) . '</strong> · Approved for pay: ₹' . number_format($approved) . ' · Still pending: ₹' . number_format($pending) . '</p>';
         }
         return;
     }
@@ -311,30 +309,30 @@ layout(ucfirst(str_replace('-', ' ', $page)), function () use ($page, $user, $co
             <button class="btn primary" name="decision" value="approve">Approve</button> <button class="btn danger" name="decision" value="changes">Request changes</button></form></div>';
         }
         if (!$found) echo '<p>Nothing is waiting for your approval.</p>';
-        echo '<h2>All timesheets</h2><table><tr><th>Tutor</th><th>Month</th><th>Hours</th><th>Pay</th><th>Approvals</th></tr>';
+        echo '<div class="table-card"><h3>All timesheets</h3><div class="table-scroll"><table><tr><th>Tutor</th><th>Month</th><th class="num">Hours</th><th class="num">Pay</th><th>Approvals</th></tr>';
         foreach (tutors() as $t) {
             $tot = month_total((int)$t['id'], $month); $ap = approvals_for((int)$t['id'], $month);
             $trail = implode(' · ', array_map(fn($a) => step_owner($a['step']) . ': ' . $a['status'], $ap));
-            echo '<tr><td>' . e($t['name']) . '</td><td>' . e($month) . '</td><td>' . fmt_hours($tot['minutes']) . '</td><td>' . ($tot['pay'] === null ? 'Rate to be added' : '₹' . number_format($tot['pay'])) . '</td><td>' . e($trail) . '</td></tr>';
+            echo '<tr><td>' . e($t['name']) . '</td><td>' . e($month) . '</td><td class="num">' . fmt_hours($tot['minutes']) . '</td><td class="num">' . ($tot['pay'] === null ? 'Rate to be added' : '₹' . number_format($tot['pay'])) . '</td><td>' . e($trail) . '</td></tr>';
         }
-        echo '</table>'; return;
+        echo '</table></div></div>'; return;
     }
     if ($page === 'finance') {
         echo '<h1>Finance — ' . e($month) . '</h1>';
-        echo '<table><tr><th>Tutor</th><th>Hours</th><th>Rate</th><th>Pay</th></tr>';
+        echo '<div class="table-card"><div class="table-scroll"><table><tr><th>Tutor</th><th class="num">Hours</th><th class="num">Rate</th><th class="num">Pay</th></tr>';
         foreach (tutors() as $t) {
             $tot = month_total((int)$t['id'], $month);
-            echo '<tr><td>' . e($t['name']) . '</td><td>' . fmt_hours($tot['minutes']) . '</td><td>' . inr($t['rate_rupees'] !== null ? (int)$t['rate_rupees'] : null) . '</td><td>' . ($tot['pay'] === null ? 'Rate to be added' : '₹' . number_format($tot['pay'])) . '</td></tr>';
+            echo '<tr><td>' . e($t['name']) . '</td><td class="num">' . fmt_hours($tot['minutes']) . '</td><td class="num">' . inr($t['rate_rupees'] !== null ? (int)$t['rate_rupees'] : null) . '</td><td class="num">' . ($tot['pay'] === null ? 'Rate to be added' : '₹' . number_format($tot['pay'])) . '</td></tr>';
         }
-        echo '</table>';
+        echo '</table></div></div>';
         if (can_set_rate($user)) {
             echo '<h2>Change a tutor\'s rate (Rishika / Abhi only — logged)</h2><form method="post"><input type="hidden" name="csrf" value="' . csrf() . '"><input type="hidden" name="action" value="set-rate"><label>Tutor<select name="tutor_id">';
             foreach (tutors() as $t) echo '<option value="' . $t['id'] . '">' . e($t['name']) . ' (' . inr($t['rate_rupees'] !== null ? (int)$t['rate_rupees'] : null) . ')</option>';
             echo '</select></label><label>New rate ₹/hr (blank = to be added)<input type="number" name="rate_rupees" min="0"></label><button class="btn primary">Save rate</button></form>';
             $rc = db()->query("SELECT rc.*, u.name AS tutor, b.name AS by_name FROM rate_changes rc JOIN users u ON u.id=rc.tutor_id JOIN users b ON b.id=rc.changed_by ORDER BY rc.changed_at DESC LIMIT 20")->fetchAll();
-            echo '<h3>Rate changes</h3><table><tr><th>Tutor</th><th>Old</th><th>New</th><th>By</th><th>When</th></tr>';
-            foreach ($rc as $r) echo '<tr><td>' . e($r['tutor']) . '</td><td>' . inr($r['old_rate'] !== null ? (int)$r['old_rate'] : null) . '</td><td>' . inr($r['new_rate'] !== null ? (int)$r['new_rate'] : null) . '</td><td>' . e($r['by_name']) . '</td><td>' . e($r['changed_at']) . '</td></tr>';
-            echo '</table>';
+            echo '<div class="table-card"><h3>Rate changes</h3><div class="table-scroll"><table><tr><th>Tutor</th><th class="num">Old</th><th class="num">New</th><th>By</th><th>When</th></tr>';
+            foreach ($rc as $r) echo '<tr><td>' . e($r['tutor']) . '</td><td class="num">' . inr($r['old_rate'] !== null ? (int)$r['old_rate'] : null) . '</td><td class="num">' . inr($r['new_rate'] !== null ? (int)$r['new_rate'] : null) . '</td><td>' . e($r['by_name']) . '</td><td>' . e($r['changed_at']) . '</td></tr>';
+            echo '</table></div></div>';
         } else echo '<p>Rates are read-only for Finance. Only Rishika or Abhi can change a rate.</p>';
         return;
     }
@@ -350,13 +348,13 @@ layout(ucfirst(str_replace('-', ' ', $page)), function () use ($page, $user, $co
         echo '<h2>Reset a password (logged, forced change on next sign-in)</h2><form method="post"><input type="hidden" name="csrf" value="' . csrf() . '"><input type="hidden" name="action" value="admin-reset"><label>User<select name="tutor_id">';
         foreach (db()->query("SELECT * FROM users ORDER BY name")->fetchAll() as $u) echo '<option value="' . $u['id'] . '">' . e($u['name']) . ' (' . e($u['username']) . ')</option>';
         echo '</select></label><label>Temporary password<input type="password" name="temp_password" required></label><button class="btn">Reset password</button></form>';
-        echo '<h2>Pending reset requests</h2><p class="muted">Codes are stored hashed and cannot be read back by anyone. When email is on, the code goes to the user\'s registered email. When email is off, use the reset form above to give them a temporary password privately.</p><table><tr><th>User</th><th>Requested</th></tr>';
+        echo '<h2>Pending reset requests</h2><p class="muted">Codes are stored hashed and cannot be read back by anyone. When email is on, the code goes to the user\'s registered email. When email is off, use the reset form above to give them a temporary password privately.</p><div class="table-card"><div class="table-scroll"><table><tr><th>User</th><th>Requested</th></tr>';
         $pr = db()->query("SELECT a.*, u.name FROM audit_log a JOIN users u ON u.id=a.actor_id WHERE a.action='forgot-password-request' ORDER BY a.id DESC LIMIT 10")->fetchAll();
         foreach ($pr as $r) echo '<tr><td>' . e($r['name']) . '</td><td>' . e($r['created_at']) . ' — ' . e($r['detail']) . '</td></tr>';
-        echo '</table>';
-        echo '<h2>All accounts</h2><table><tr><th>Name</th><th>Username</th><th>Role</th><th>Rate</th><th>Test?</th></tr>';
-        foreach (db()->query("SELECT * FROM users ORDER BY name")->fetchAll() as $u) echo '<tr><td>' . e($u['name']) . '</td><td>' . e($u['username']) . '</td><td>' . e(role_label($u['role'])) . '</td><td>' . inr($u['rate_rupees'] !== null ? (int)$u['rate_rupees'] : null) . '</td><td>' . ($u['is_test'] ? 'Yes' : 'No') . '</td></tr>';
-        echo '</table>'; return;
+        echo '</table></div></div>';
+        echo '<div class="table-card"><h3>All accounts</h3><div class="table-scroll"><table><tr><th>Name</th><th>Username</th><th>Role</th><th class="num">Rate</th><th>Test?</th></tr>';
+        foreach (db()->query("SELECT * FROM users ORDER BY name")->fetchAll() as $u) echo '<tr><td>' . e($u['name']) . '</td><td>' . e($u['username']) . '</td><td>' . e(role_label($u['role'])) . '</td><td class="num">' . inr($u['rate_rupees'] !== null ? (int)$u['rate_rupees'] : null) . '</td><td>' . ($u['is_test'] ? 'Yes' : 'No') . '</td></tr>';
+        echo '</table></div></div>'; return;
     }
     echo '<p>Unknown page.</p>';
 }, $user);
