@@ -51,3 +51,42 @@ th,td{border-bottom:1px solid #e5e7eb;padding:8px;text-align:left;font-size:14px
 .muted{color:#6b7280;font-size:14px}
 .site-footer{text-align:center;color:#4b5563;padding:20px;font-size:14px}
 .inline{display:flex;gap:8px;align-items:end}
+
+/* Login page — Abhi rebuild 8 Dec 2026: match the approved preview exactly.
+   All rules are scoped to body.login-page so inner pages are untouched. */
+body.login-page{background:#eef2f6;font-family:'Public Sans',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;color:#16222f}
+.login-page .wrap{padding:24px 20px}
+.brand{text-align:center;margin-bottom:20px}
+.brand-name{font-size:21px;font-weight:800;letter-spacing:-.01em;color:#16222f}
+.brand-name span{color:#0e7c7b}
+.brand-sub{font-size:14px;color:#5a6b7f;margin-top:4px}
+.login-page .login-layout{grid-template-columns:1fr 1fr;max-width:940px;margin:0 auto;gap:24px;align-items:stretch}
+.login-page .login-layout .login-card,.login-page .info-panel{border:1px solid #d7e0ea;border-radius:14px;padding:32px;box-shadow:0 10px 30px rgba(22,34,47,.08),0 2px 6px rgba(22,34,47,.05)}
+.login-page .login-card h1{font-size:22px;font-weight:700;letter-spacing:-.01em;margin:0}
+.signin-intro{font-size:14.4px;color:#5a6b7f;line-height:1.5;margin:6px 0 22px}
+.login-page .field{margin-bottom:16px}
+.login-page .field label{display:block;font-size:13px;font-weight:600;margin-bottom:6px;color:#16222f}
+.login-page input{width:100%;font-size:15px;background:#f7f9fb;border:1px solid #c3d0de;border-radius:9px;padding:11px 13px;min-height:46px;margin-top:0}
+.login-page input:focus{outline:2px solid #0e7c7b;outline-offset:1px;border-color:#0e7c7b}
+.login-page .btn.primary.signin-btn{width:100%;background:#17456b;border:0;color:#fff;font-size:15px;font-weight:700;border-radius:9px;padding:12px 16px;min-height:48px;margin-top:4px;cursor:pointer}
+.login-page .btn.primary.signin-btn:hover{background:#123653}
+.signin-links{margin-top:18px;display:flex;flex-direction:column;gap:10px;font-size:14px}
+.signin-links a{color:#17456b;font-weight:600;text-decoration:none;min-height:36px;display:inline-flex;align-items:center}
+.signin-links a:hover{text-decoration:underline}
+.signin-links .muted{color:#5a6b7f;line-height:1.5;margin:0}
+.login-page .info-panel h2{font-size:22px;font-weight:700;line-height:1.3;margin:0}
+.login-page .info-panel .lede{font-size:15px;color:#5a6b7f;line-height:1.6;margin:8px 0 18px}
+.check-list{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.check-list li{display:flex;gap:10px;font-size:14.4px;line-height:1.55}
+.check-list li::before{content:'✓';width:22px;height:22px;flex:0 0 auto;background:#e6f3f2;color:#0e7c7b;font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center;border-radius:50%;margin-top:1px}
+.why-block{margin-top:24px;padding-top:22px;border-top:1px solid #d7e0ea}
+.why-block h3{font-size:16px;font-weight:700;letter-spacing:-.01em;margin:0 0 12px}
+.why-list{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.why-list li{display:flex;gap:10px;color:#5a6b7f;font-size:14.4px;line-height:1.55}
+.why-list li::before{content:'';width:6px;height:6px;flex:0 0 auto;background:#0e7c7b;border-radius:50%;margin-top:8px}
+.login-footer{background:#16222f;color:#c9d6e4;font-size:13px;line-height:1.6;margin-top:auto;flex-shrink:0;width:100%}
+.login-footer .footer-inner{max-width:1020px;margin:0 auto;padding:16px 20px;display:flex;flex-wrap:wrap;gap:4px 20px;justify-content:space-between;align-items:center}
+.login-footer .footer-right{color:#8fa3ba}
+.login-footer a{color:#c9d6e4;text-decoration:none}
+.login-footer a:hover{text-decoration:underline}
+@media (max-width:760px){.login-page .login-layout{grid-template-columns:1fr}.login-page .login-layout .login-card,.login-page .info-panel{padding:26px 22px}.login-page .wrap{justify-content:flex-start}.login-footer .footer-inner{flex-direction:column;align-items:flex-start}}

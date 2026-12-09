@@ -15,13 +15,20 @@ function redirect(string $p): void { header('Location: index.php?page=' . $p); e
 function month_param(): string { return preg_match('/^\d{4}-\d{2}$/', $_GET['month'] ?? '') ? $_GET['month'] : date('Y-m'); }
 
 function layout(string $title, callable $body, ?array $user = null): void {
-    $c = db_config(); ?>
+    $c = db_config();
+    // Login page matches the approved preview exactly: text brand, no image
+    // header, dark navy footer. Every other page keeps the shared header/footer.
+    $isLogin = ($title === 'Login'); ?>
 <!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title><?= e($title) ?> — Abhyaka Academy Timesheet</title><link rel="stylesheet" href="assets/style.css"></head>
-<body><header class="site-header"><img src="assets/logo.png" alt="Abhyaka Academy — A Place for Wisdom" class="logo">
-<?php if ($user): ?><span class="who"><?= e($user['name']) ?> · <?= e(role_label($user['role'])) ?></span> <a href="index.php?page=logout">Sign out</a><?php endif; ?></header>
+<title><?= e($title) ?> — Abhyaka Academy Timesheet</title><link rel="stylesheet" href="assets/style.css">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet"></head>
+<body<?= $isLogin ? ' class="login-page"' : '' ?>><?php if ($isLogin): ?><div class="brand"><div class="brand-name">Abhyaka <span>Academy</span></div><div class="brand-sub">Tutor Timesheet</div></div>
+<?php else: ?><header class="site-header"><img src="assets/logo.png" alt="Abhyaka Academy — A Place for Wisdom" class="logo">
+<?php if ($user): ?><span class="who"><?= e($user['name']) ?> · <?= e(role_label($user['role'])) ?></span> <a href="index.php?page=logout">Sign out</a><?php endif; ?></header><?php endif; ?>
 <main class="wrap"><?php $body(); ?></main>
-<footer class="site-footer"><strong>Abhyaka Academy</strong> · +91-9441169690 · info@abhyakaacademy.com · abhyakaacademy.com</footer>
+<?php if ($isLogin): ?><footer class="login-footer"><div class="footer-inner"><span>© Abhyaka Academy</span><span class="footer-right">Hyderabad, India · <a href="tel:+919441169690">+91-9441169690</a> · <a href="mailto:info@abhyakaacademy.com">info@abhyakaacademy.com</a></span></div></footer>
+<?php else: ?><footer class="site-footer"><strong>Abhyaka Academy</strong> · +91-9441169690 · info@abhyakaacademy.com · abhyakaacademy.com</footer><?php endif; ?>
 </body></html><?php }
 
 // ---- POST handlers ----
@@ -73,7 +80,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
         if ($u) {
             audit($u['id'], 'forgot-password-request', 'email off — admin reset needed');
-            set_flash('No reset code was sent — email sending is not set up, or no email is on file. Ask Rishika or Abhi for a temporary password from the Accounts tab.'); redirect('forgot');
+            set_flash('No reset code was sent — email sending is not set up, or no email is on file. Contact Abhyaka for a temporary password.'); redirect('forgot');
         }
         set_flash('If that account exists, a reset code was sent to its registered email.'); redirect('forgot');
     }
@@ -192,24 +199,25 @@ layout(ucfirst(str_replace('-', ' ', $page)), function () use ($page, $user, $co
     if ($page === 'login' || (!$user && $page !== 'forgot')) {
         if ($user) { echo '<p>You are signed in as ' . e($user['name']) . '. <a href="index.php?page=home">Go to your dashboard</a></p>'; return; } ?>
         <div class="login-layout"><div class="card login-card"><h1>Sign in</h1>
+        <p class="signin-intro">Use the username Rishika or Abhi gave you. You’ll set your own password the first time you sign in.</p>
         <form method="post"><input type="hidden" name="action" value="login">
-        <label>Username<input name="username" placeholder="eg: username" required autocomplete="username"></label>
-        <label>Password<input type="password" name="password" required autocomplete="current-password"></label>
-        <button class="btn primary" type="submit">Login</button></form>
-        <p><a href="index.php?page=forgot">Forgot password?</a></p>
-        <p class="muted">No account? Contact Abhyaka.</p></div>
+        <div class="field"><label for="login-username">Username</label><input id="login-username" name="username" placeholder="eg: username" required autocomplete="username"></div>
+        <div class="field"><label for="login-password">Password</label><input id="login-password" type="password" name="password" placeholder="Your password" required autocomplete="current-password"></div>
+        <button class="btn primary signin-btn" type="submit">Sign in</button></form>
+        <div class="signin-links"><a href="index.php?page=forgot">Forgot your password?</a>
+        <p class="muted">No account? Contact Abhyaka.</p></div></div>
         <div class="info-panel"><h2>Your timesheet, in one place</h2>
-        <p>Submit your classes daily, track your hours, and get paid on time — no spreadsheets, no chasing.</p>
-        <ul><li>✓ Submit in a minute — date, student, class, time, topic</li>
-        <li>✓ See your month at a glance — hours, entries, status</li></ul>
-        <h2>Why submitting on time matters</h2>
-        <ul><li>Submit the same day, so nothing is missed at month-end.</li>
+        <p class="lede">Submit your classes daily, track your hours, and get paid on time — no spreadsheets, no chasing.</p>
+        <ul class="check-list"><li>Submit in a minute — date, student, class, time, topic</li>
+        <li>See your month at a glance — hours, entries, status</li></ul>
+        <div class="why-block"><h3>Why submitting on time matters</h3>
+        <ul class="why-list"><li>Submit the same day, so nothing is missed at month-end.</li>
         <li>Your hours are recorded correctly, so your pay is calculated correctly.</li>
-        <li>A complete month lets Finance finish on time, before the 5th.</li></ul></div></div><?php return;
+        <li>A complete month lets Finance finish on time, before the 5th.</li></ul></div></div></div><?php return;
     }
     if ($page === 'forgot') { ?>
         <div class="card"><h1>Forgot password?</h1>
-        <p>Enter your username or registered email. A one-time code (single-use, 30 minutes) will be sent to your registered email. Test accounts see their code on this page instead. If email sending is not set up yet, ask Rishika or Abhi to give you a temporary password from the Accounts tab instead.</p>
+        <p>Enter your username or registered email. A one-time code (single-use, 30 minutes) will be sent to your registered email. Test accounts see their code on this page instead. If email sending is not set up yet, contact Abhyaka for a temporary password instead.</p>
         <?php if (!empty($_SESSION['reset_code_display'])) { $dc = $_SESSION['reset_code_display']; unset($_SESSION['reset_code_display']); echo '<p class="flash"><strong>Test account reset code: ' . e($dc) . '</strong> — enter it below. Expires in 30 minutes.</p>'; } ?>
         <form method="post"><input type="hidden" name="action" value="forgot-request">
         <label>Username or email<input name="username" required></label>
