@@ -22,7 +22,7 @@ function layout(string $title, callable $body, ?array $user = null): void {
     // Every other page keeps the shared header/footer.
     $isLogin = ($title === 'Login'); ?>
 <!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title><?= e($title) ?> — Abhyaka Academy Timesheet</title><link rel="stylesheet" href="assets/style.css"><link rel="icon" type="image/png" href="assets/favicon.png">
+<title><?= e($title) ?> — Abhyaka Academy Timesheet</title><link rel="stylesheet" href="assets/style.css?v=20261208"><link rel="icon" type="image/png" href="assets/favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet"></head>
 <body<?= $isLogin ? ' class="login-page"' : '' ?>><?php if ($isLogin): ?><header class="login-header"><img src="assets/logo.png" alt="Abhyaka Academy — A Place for Wisdom" class="login-logo"></header>
