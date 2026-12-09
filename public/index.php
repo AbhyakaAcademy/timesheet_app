@@ -16,14 +16,16 @@ function month_param(): string { return preg_match('/^\d{4}-\d{2}$/', $_GET['mon
 
 function layout(string $title, callable $body, ?array $user = null): void {
     $c = db_config();
-    // Login page matches the approved preview exactly: text brand, no image
-    // header, dark navy footer. Every other page keeps the shared header/footer.
+    // Login page matches the approved preview v13 exactly: logo-only header
+    // bar (logo flush left), name + subtitle below the header, no sign-in
+    // intro line, even 20px spacing in the sign-in card, dark navy footer.
+    // Every other page keeps the shared header/footer.
     $isLogin = ($title === 'Login'); ?>
 <!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title><?= e($title) ?> — Abhyaka Academy Timesheet</title><link rel="stylesheet" href="assets/style.css">
+<title><?= e($title) ?> — Abhyaka Academy Timesheet</title><link rel="stylesheet" href="assets/style.css"><link rel="icon" type="image/png" href="assets/logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet"></head>
-<body<?= $isLogin ? ' class="login-page"' : '' ?>><?php if ($isLogin): ?><div class="brand"><div class="brand-name">Abhyaka <span>Academy</span></div><div class="brand-sub">Tutor Timesheet</div></div>
+<body<?= $isLogin ? ' class="login-page"' : '' ?>><?php if ($isLogin): ?><header class="login-header"><img src="assets/logo.png" alt="Abhyaka Academy — A Place for Wisdom" class="login-logo"></header>
 <?php else: ?><header class="site-header"><img src="assets/logo.png" alt="Abhyaka Academy — A Place for Wisdom" class="logo">
 <?php if ($user): ?><span class="who"><?= e($user['name']) ?> · <?= e(role_label($user['role'])) ?></span> <a href="index.php?page=logout">Sign out</a><?php endif; ?></header><?php endif; ?>
 <main class="wrap"><?php $body(); ?></main>
@@ -203,8 +205,8 @@ layout(ucfirst(str_replace('-', ' ', $page)), function () use ($page, $user, $co
 
     if ($page === 'login' || (!$user && $page !== 'forgot')) {
         if ($user) { echo '<p>You are signed in as ' . e($user['name']) . '. <a href="index.php?page=home">Go to your dashboard</a></p>'; return; } ?>
+        <div class="brand-block"><div class="brand-name">Abhyaka <span>Academy</span></div><div class="brand-sub">Tutor Timesheet</div></div>
         <div class="login-layout"><div class="card login-card"><h1>Sign in</h1>
-        <p class="signin-intro">Use the username Rishika or Abhi gave you. You’ll set your own password the first time you sign in.</p>
         <form method="post"><input type="hidden" name="action" value="login">
         <div class="field"><label for="login-username">Username</label><input id="login-username" name="username" placeholder="eg: username" required autocomplete="username"></div>
         <div class="field"><label for="login-password">Password</label><input id="login-password" type="password" name="password" placeholder="Your password" required autocomplete="current-password"></div>

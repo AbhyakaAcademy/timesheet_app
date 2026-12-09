@@ -60,22 +60,25 @@ th,td{border-bottom:1px solid #e5e7eb;padding:8px;text-align:left;font-size:14px
 /* Login page — Abhi rebuild 8 Dec 2026: match the approved preview exactly.
    All rules are scoped to body.login-page so inner pages are untouched. */
 body.login-page{background:#eef2f6;font-family:'Public Sans',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;color:#16222f}
-.login-page .wrap{padding:24px 20px}
-.brand{text-align:center;margin-bottom:20px}
+.login-page .wrap{padding:20px 20px 24px;justify-content:flex-start}
+.login-header{background:#fff;border-bottom:2px solid #4f46e5;padding:10px 20px 10px 0}
+.login-header .login-logo{height:48px;width:auto;display:block}
+.brand-block{max-width:940px;margin:0 auto 20px;text-align:left}
 .brand-name{font-size:21px;font-weight:800;letter-spacing:-.01em;color:#16222f}
 .brand-name span{color:#0e7c7b}
 .brand-sub{font-size:14px;color:#5a6b7f;margin-top:4px}
 .login-page .login-layout{grid-template-columns:1fr 1fr;max-width:940px;margin:0 auto;gap:24px;align-items:stretch}
 .login-page .login-layout .login-card,.login-page .info-panel{border:1px solid #d7e0ea;border-radius:14px;padding:32px;box-shadow:0 10px 30px rgba(22,34,47,.08),0 2px 6px rgba(22,34,47,.05)}
+.login-page .login-layout .login-card{padding-top:16px;gap:20px}
 .login-page .login-card h1{font-size:22px;font-weight:700;letter-spacing:-.01em;margin:0}
-.signin-intro{font-size:14.4px;color:#5a6b7f;line-height:1.5;margin:6px 0 22px}
-.login-page .field{margin-bottom:16px}
+.login-page .login-card form{display:flex;flex-direction:column;gap:20px}
+.login-page .field{margin-bottom:0}
 .login-page .field label{display:block;font-size:13px;font-weight:600;margin-bottom:6px;color:#16222f}
 .login-page input{width:100%;font-size:15px;background:#f7f9fb;border:1px solid #c3d0de;border-radius:9px;padding:11px 13px;min-height:46px;margin-top:0}
 .login-page input:focus{outline:2px solid #0e7c7b;outline-offset:1px;border-color:#0e7c7b}
-.login-page .btn.primary.signin-btn{width:100%;background:#17456b;border:0;color:#fff;font-size:15px;font-weight:700;border-radius:9px;padding:12px 16px;min-height:48px;margin-top:4px;cursor:pointer}
+.login-page .btn.primary.signin-btn{width:100%;background:#17456b;border:0;color:#fff;font-size:15px;font-weight:700;border-radius:9px;padding:12px 16px;min-height:48px;margin-top:0;cursor:pointer}
 .login-page .btn.primary.signin-btn:hover{background:#123653}
-.signin-links{margin-top:18px;display:flex;flex-direction:column;gap:10px;font-size:14px}
+.signin-links{margin-top:0;display:flex;flex-direction:column;gap:20px;font-size:14px}
 .signin-links a{color:#17456b;font-weight:600;text-decoration:none;min-height:36px;display:inline-flex;align-items:center}
 .signin-links a:hover{text-decoration:underline}
 .signin-links .muted{color:#5a6b7f;line-height:1.5;margin:0}
@@ -94,4 +97,4 @@ body.login-page{background:#eef2f6;font-family:'Public Sans',system-ui,-apple-sy
 .login-footer .footer-right{color:#8fa3ba}
 .login-footer a{color:#c9d6e4;text-decoration:none}
 .login-footer a:hover{text-decoration:underline}
-@media (max-width:760px){.login-page .login-layout{grid-template-columns:1fr}.login-page .login-layout .login-card,.login-page .info-panel{padding:26px 22px}.login-page .wrap{justify-content:flex-start}.login-footer .footer-inner{flex-direction:column;align-items:flex-start}}
+@media (max-width:760px){.login-page .login-layout{grid-template-columns:1fr}.login-page .login-layout .login-card,.login-page .info-panel{padding:26px 22px}.login-page .login-layout .login-card{padding-top:13px}.login-page .wrap{justify-content:flex-start}.login-footer .footer-inner{flex-direction:column;align-items:flex-start}}
