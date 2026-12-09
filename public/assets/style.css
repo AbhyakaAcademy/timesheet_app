@@ -6,14 +6,14 @@ white rounded cards, grey borders, indigo focus, blue primary buttons. */
    Body is a full-height flex column, main stretches, footer is pushed
    flush to the bottom of the viewport, no space below it. */
 html,body{min-height:100%}
-body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#1f2937;background:linear-gradient(180deg,#f1f5f9,#e0e7ff 45%,#c7d2fe);min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
+body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#1f2937;background:linear-gradient(180deg,#f1f5f9,#e0e7ff 30%,#bfdbfe 45%,#c7d2fe);min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
 main.wrap,.wrap{flex:1 0 auto;width:100%}
 .site-footer{margin-top:auto;flex-shrink:0;width:100%}
-.site-header{background:#fff;border-bottom:1px solid #e5e7eb;padding:12px 20px;display:flex;align-items:center;gap:16px}
+.site-header{background:#fff;border-bottom:2px solid #4f46e5;padding:12px 20px;display:flex;align-items:center;gap:16px}
 .logo{height:48px;width:auto}
 .who{margin-left:auto;color:#4b5563}
 .wrap{max-width:960px;margin:24px auto;padding:0 16px 40px}
-.card{background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:20px;margin:16px 0;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.card{background:#fff;border:1px solid #d7e0ea;border-radius:14px;padding:32px;margin:16px 0;box-shadow:0 1px 3px rgba(0,0,0,.06)}
 .login-card{max-width:420px;margin:32px auto}
 /* Login page, two-column layout — Abhi fixes 7 Dec 2026:
    (1) the two cards must be the same height with aligned tops and bottoms.
@@ -39,7 +39,8 @@ label{display:block;margin:10px 0;color:#374151;font-size:14px}
 input,select,textarea{width:100%;padding:10px;border:1px solid #d1d5db;border-radius:10px;margin-top:4px;font:inherit}
 input:focus,select:focus,textarea:focus{outline:2px solid #4f46e5;outline-offset:1px}
 .btn{display:inline-block;padding:10px 16px;border-radius:10px;border:1px solid #d1d5db;background:#fff;cursor:pointer;font:inherit;margin:4px 4px 4px 0}
-.btn.primary{background:#2563eb;color:#fff;border-color:#2563eb}
+.btn.primary{background:#17456b;color:#fff;border-color:#17456b}
+.btn.primary:hover{background:#123653;border-color:#123653}
 .btn.danger{background:#e11d48;color:#fff;border-color:#e11d48}
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:16px 0}
 .stat{background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:14px}
@@ -49,7 +50,11 @@ th,td{border-bottom:1px solid #e5e7eb;padding:8px;text-align:left;font-size:14px
 .flash{background:#dcfce7;border:1px solid #86efac;padding:10px;border-radius:8px}
 .error{background:#ffe4e6;border:1px solid #fda4af;padding:10px;border-radius:8px}
 .muted{color:#6b7280;font-size:14px}
-.site-footer{text-align:center;color:#4b5563;padding:20px;font-size:14px}
+.site-footer{background:#17456b;color:#c9d6e4;text-align:left;font-size:13px;line-height:1.6;margin-top:auto;flex-shrink:0;width:100%}
+.site-footer .footer-inner{max-width:1020px;margin:0 auto;padding:16px 20px;display:flex;flex-wrap:wrap;gap:4px 20px;justify-content:space-between;align-items:center}
+.site-footer .footer-right{color:#8fa3ba}
+.site-footer a{color:#c9d6e4;text-decoration:none}
+.site-footer a:hover{text-decoration:underline}
 .inline{display:flex;gap:8px;align-items:end}
 
 /* Login page — Abhi rebuild 8 Dec 2026: match the approved preview exactly.

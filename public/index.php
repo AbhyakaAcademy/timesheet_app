@@ -28,7 +28,7 @@ function layout(string $title, callable $body, ?array $user = null): void {
 <?php if ($user): ?><span class="who"><?= e($user['name']) ?> · <?= e(role_label($user['role'])) ?></span> <a href="index.php?page=logout">Sign out</a><?php endif; ?></header><?php endif; ?>
 <main class="wrap"><?php $body(); ?></main>
 <?php if ($isLogin): ?><footer class="login-footer"><div class="footer-inner"><span>© Abhyaka Academy</span><span class="footer-right">Hyderabad, India · <a href="tel:+919441169690">+91-9441169690</a> · <a href="mailto:info@abhyakaacademy.com">info@abhyakaacademy.com</a></span></div></footer>
-<?php else: ?><footer class="site-footer"><strong>Abhyaka Academy</strong> · +91-9441169690 · info@abhyakaacademy.com · abhyakaacademy.com</footer><?php endif; ?>
+<?php else: ?><footer class="site-footer"><div class="footer-inner"><span>© Abhyaka Academy</span><span class="footer-right">Hyderabad, India · <a href="tel:+919441169690">+91-9441169690</a> · <a href="mailto:info@abhyakaacademy.com">info@abhyakaacademy.com</a></span></div></footer><?php endif; ?>
 </body></html><?php }
 
 // ---- POST handlers ----
