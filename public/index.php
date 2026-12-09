@@ -193,8 +193,13 @@ $user = current_user();
 if ($page === 'logout') { logout(); redirect('login'); }
 
 layout(ucfirst(str_replace('-', ' ', $page)), function () use ($page, $user, $config, $flash, $err) {
-    if ($flash) echo '<p class="flash">' . e($flash) . '</p>';
-    if ($err) echo '<p class="error">' . e($err) . '</p>';
+    // Forgot page: flash/error render inside the card (as in the approved
+    // preview — hidden in-form error under the heading). Every other page
+    // keeps them at the top of the content.
+    if ($page !== 'forgot') {
+        if ($flash) echo '<p class="flash">' . e($flash) . '</p>';
+        if ($err) echo '<p class="error">' . e($err) . '</p>';
+    }
 
     if ($page === 'login' || (!$user && $page !== 'forgot')) {
         if ($user) { echo '<p>You are signed in as ' . e($user['name']) . '. <a href="index.php?page=home">Go to your dashboard</a></p>'; return; } ?>
@@ -217,7 +222,8 @@ layout(ucfirst(str_replace('-', ' ', $page)), function () use ($page, $user, $co
     }
     if ($page === 'forgot') { ?>
         <div class="card"><h1>Forgot password?</h1>
-        <p>Enter your username or registered email. A one-time code (single-use, 30 minutes) will be sent to your registered email. Test accounts see their code on this page instead. If email sending is not set up yet, contact Abhyaka for a temporary password instead.</p>
+        <?php if ($flash) echo '<p class="flash">' . e($flash) . '</p>'; if ($err) echo '<p class="error">' . e($err) . '</p>'; ?>
+        <p>Enter your username or registered email. A one-time code (single-use, 30 minutes) will be sent to your registered email. If email sending is not set up yet, contact Abhyaka for a temporary password instead.</p>
         <?php if (!empty($_SESSION['reset_code_display'])) { $dc = $_SESSION['reset_code_display']; unset($_SESSION['reset_code_display']); echo '<p class="flash"><strong>Test account reset code: ' . e($dc) . '</strong> — enter it below. Expires in 30 minutes.</p>'; } ?>
         <form method="post"><input type="hidden" name="action" value="forgot-request">
         <label>Username or email<input name="username" required></label>
